@@ -1,0 +1,84 @@
+# EmbyBond Desktop - Clash 监听器与策略组示例（同步自 Clash Verge Rev 扩展脚本，默认基准端口 17890）
+# 在 Clash Verge Rev 中使用扩展脚本时会自动生成以下内容，一般不需要手工编辑此文件。
+# 每次只启用 1 个节点：把 EmbyBond-P1..P4 中未用到的组设为 REJECT，即可避免端口被占用后仍转发流量。
+# 监听器端口固定为 127.0.0.1，不对外网开放；udp: false。
+#
+# proxy-groups:
+#   - name: EmbyBond-P1
+#     type: select
+#     proxies: ["REJECT", "节点A", "节点B"]
+#   - name: EmbyBond-P2
+#     type: select
+#     proxies: ["REJECT", "节点A", "节点B"]
+#   - name: EmbyBond-P3
+#     type: select
+#     proxies: ["REJECT", "节点A", "节点B"]
+#   - name: EmbyBond-P4
+#     type: select
+#     proxies: ["REJECT", "节点A", "节点B"]
+#
+# listeners:
+#   - name: EmbyBond-In1
+#     type: socks
+#     listen: 127.0.0.1
+#     port: 17891
+#     proxy: EmbyBond-P1
+#     udp: false
+#   - name: EmbyBond-In2
+#     type: socks
+#     listen: 127.0.0.1
+#     port: 17892
+#     proxy: EmbyBond-P2
+#     udp: false
+#   - name: EmbyBond-In3
+#     type: socks
+#     listen: 127.0.0.1
+#     port: 17893
+#     proxy: EmbyBond-P3
+#     udp: false
+#   - name: EmbyBond-In4
+#     type: socks
+#     listen: 127.0.0.1
+#     port: 17894
+#     proxy: EmbyBond-P4
+#     udp: false
+
+proxy-groups:
+  - name: EmbyBond-P1
+    type: select
+    proxies: ["REJECT", "节点A", "节点B"]
+  - name: EmbyBond-P2
+    type: select
+    proxies: ["REJECT", "节点A", "节点B"]
+  - name: EmbyBond-P3
+    type: select
+    proxies: ["REJECT", "节点A", "节点B"]
+  - name: EmbyBond-P4
+    type: select
+    proxies: ["REJECT", "节点A", "节点B"]
+
+listeners:
+  - name: EmbyBond-In1
+    type: socks
+    listen: 127.0.0.1
+    port: 17891
+    proxy: EmbyBond-P1
+    udp: false
+  - name: EmbyBond-In2
+    type: socks
+    listen: 127.0.0.1
+    port: 17892
+    proxy: EmbyBond-P2
+    udp: false
+  - name: EmbyBond-In3
+    type: socks
+    listen: 127.0.0.1
+    port: 17893
+    proxy: EmbyBond-P3
+    udp: false
+  - name: EmbyBond-In4
+    type: socks
+    listen: 127.0.0.1
+    port: 17894
+    proxy: EmbyBond-P4
+    udp: false

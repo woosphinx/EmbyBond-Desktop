@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EmbyBond Desktop</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="icon.png" alt="" />
+        <div class="brand-text">
+          <span class="brand-name">EmbyBond</span>
+          <span class="ver" id="app-version">v-</span>
+        </div>
+      </div>
+      <nav class="main-nav" aria-label="主导航">
+        <button class="nav-item active" data-nav="overview">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>
+          <span>概览</span>
+        </button>
+        <button class="nav-item" data-nav="settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2-1.2L14.3 3h-4l-.3 2.6a7 7 0 0 0-2 1.2l-2.3-.9-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-.9a7 7 0 0 0 2 1.2l.3 2.6h4l.3-2.6a7 7 0 0 0 2-1.2l2.3.9 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></svg>
+          <span>设置</span>
+        </button>
+        <button class="nav-item" data-nav="history">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 4v4h4M12 7v5l3 2"/></svg>
+          <span>播放记录</span>
+        </button>
+        <button class="nav-item" data-nav="diagnostics">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg>
+          <span>诊断</span>
+        </button>
+      </nav>
+      <div class="sidebar-foot">
+        <button class="side-link" id="btn-open-guide">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          <span>配置引导</span>
+        </button>
+        <button class="side-link muted" id="btn-quit" title="停止核心并退出程序">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M7 6a8 8 0 1 0 10 0"/></svg>
+          <span>退出程序</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="content-shell">
+      <header class="topbar">
+        <div class="page-head">
+          <h1 id="page-title">概览</h1>
+          <span class="page-sub" id="page-sub">服务与播放状态</span>
+        </div>
+        <div class="top-actions">
+          <span class="pill" id="top-phase"><span class="dot"></span>加载中</span>
+          <button class="btn primary" id="btn-service-toggle">启动服务</button>
+        </div>
+      </header>
+
+      <main class="main" id="main-scroll">
+        <div id="global-banner"></div>
+
+        <!-- ============================ 概览 ============================ -->
+        <section id="pane-overview" class="tabpane active">
+          <div class="card service-card" id="ov-service">
+            <div class="service-main">
+              <div class="service-state">
+                <span class="status-dot" id="ov-service-dot"></span>
+                <div>
+                  <div class="service-title" id="ov-service-state">加载中</div>
+                  <div class="service-sub" id="ov-service-sub">正在读取服务状态…</div>
+                </div>
+              </div>
+              <div class="service-addr" id="ov-service-addr">
+                <div class="field-label">本机播放地址 <span class="hint-inline">仅当前电脑可用</span></div>
+                <div class="addr-row">
+                  <code id="local-url">http://127.0.0.1:18096</code>
+                  <button class="btn sm" id="btn-copy-local">复制</button>
+                  <span class="pill" id="local-url-pill">等待状态</span>
+                </div>
+                <div class="tiny muted" id="local-url-note"></div>
+              </div>
+            </div>
+            <div id="ov-service-alert"></div>
+          </div>
+          <div id="ov-stale-banner" class="banner warn hidden"></div>
+
+          <div class="section-head" id="ov-metrics-head">
+            <h2>核心播放指标</h2>
+            <span class="live-tag" id="ov-live-tag">等待播放</span>
+          </div>
+          <div class="metrics-grid" id="ov-metrics"></div>
+
+          <div class="card cache-card" id="ov-cache-card">
+            <div class="card-head">
+              <h2>缓存状态</h2>
+              <div class="row gap8">
+                <span class="pill" id="cache-pill">无数据</span>
+                <span class="mult-tag" id="ov-cache-mult"></span>
+              </div>
+            </div>
+            <div class="cache-body">
+              <div class="cache-buffer">
+                <div class="cache-numbers">
+                  <span class="cache-big" id="ov-cache-forward">—</span>
+                  <span class="cache-of">前向缓存 / 高水位 <b id="ov-cache-high">—</b></span>
+                </div>
+                <div class="progress"><div class="progress-fill" id="ov-cache-progress"></div></div>
+                <div class="cache-foot">
+                  <span>固定缓存池 <b id="ov-cache-capacity">—</b></span>
+                  <span id="ov-cache-state-text">等待播放</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" id="ov-lines-card">
+            <div class="card-head">
+              <h2>线路状态</h2>
+              <span class="tiny muted" id="ov-lines-summary"></span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table lines-table" id="ov-lines-table">
+                <thead><tr><th>线路</th><th>节点</th><th>状态</th><th class="num">当前速率</th><th class="num">本次有效流量</th></tr></thead>
+                <tbody><tr><td colspan="5" class="muted">等待服务状态…</td></tr></tbody>
+              </table>
+            </div>
+            <div class="flow-section" id="ov-flow">
+              <div class="flow-head">
+                <span class="flow-title">本次播放流量分布</span>
+                <span class="tiny muted" id="ov-flow-total"></span>
+              </div>
+              <div class="flow-bar" id="ov-flow-bar"></div>
+              <div class="flow-legend" id="ov-flow-legend"></div>
+            </div>
+          </div>
+
+          <div class="card schedule-card" id="ov-schedule-card">
+            <div class="schedule-line">
+              <span class="sched-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h7"/></svg>
+              </span>
+              <div class="sched-text" id="ov-sched-line">正在等待播放器请求数据</div>
+              <button class="btn ghost sm" id="ov-sched-toggle" aria-expanded="false">查看详情</button>
+            </div>
+            <div class="sched-detail hidden" id="ov-sched-detail"></div>
+          </div>
+        </section>
+
+        <!-- ============================ 设置 ============================ -->
+        <section id="pane-settings" class="tabpane">
+          <div class="settings-layout">
+            <nav class="subnav" aria-label="设置分类">
+              <button class="subnav-item active" data-set="server">服务器</button>
+              <button class="subnav-item" data-set="lines">线路</button>
+              <button class="subnav-item" data-set="cache">缓存</button>
+              <button class="subnav-item" data-set="schedule">调度</button>
+              <button class="subnav-item" data-set="general">常规</button>
+            </nav>
+            <div class="settings-content">
+              <!-- 服务器 -->
+              <div class="set-pane active" id="set-server">
+                <div class="card">
+                  <div class="card-head"><h2>Emby 服务器</h2></div>
+                  <label class="f">服务器地址
+                    <input type="text" id="f-emby-url" placeholder="https://emby.example.com" spellcheck="false" />
+                  </label>
+                  <div class="field-err" id="err-emby"></div>
+                  <div class="small muted" id="emby-url-hint"></div>
+                  <div class="divider"></div>
+                  <div class="field-label">工作模式</div>
+                  <div class="mode-options" id="modecards">
+                    <div class="modecard" data-mode="aggregate_cache"><div class="t">聚合 + 缓存</div><div class="d">多线路聚合播放，并由本机缓存提前预读，推荐</div></div>
+                    <div class="modecard" data-mode="aggregate"><div class="t">只聚合</div><div class="d">只启动多线路聚合，不做预读缓存</div></div>
+                    <div class="modecard" data-mode="cache"><div class="t">只缓存</div><div class="d">只启动本机缓存，直连原 Emby 地址</div></div>
+                    <div class="modecard" data-mode="off"><div class="t">关闭</div><div class="d">不启动任何核心，播放器改用原 Emby 地址</div></div>
+                  </div>
+                </div>
+                <div class="card" id="media-hosts-group">
+                  <div class="card-head"><h2>媒体主机与白名单</h2></div>
+                  <label class="f">实际承载媒体流的域名（每行一个，自动包含子域名）
+                    <textarea id="f-media-hosts" placeholder="media.example.com&#10;cdn.example.com" spellcheck="false"></textarea>
+                  </label>
+                  <div class="field-err" id="err-hosts"></div>
+                  <div class="row mt8">
+                    <button class="btn sm" id="btn-fill-host">填入 Emby 登录域名</button>
+                    <span class="small muted">仅在媒体与登录同域时使用</span>
+                  </div>
+                  <div class="small muted mt8">媒体域名与登录域名不同时，把实际播放的域名填在上面；程序只改写属于这些域名的媒体请求。</div>
+                </div>
+              </div>
+
+              <!-- 线路 -->
+              <div class="set-pane" id="set-lines">
+                <div class="card">
+                  <div class="card-head"><h2>线路连接方式</h2></div>
+                  <div class="seg" id="conn-seg">
+                    <button data-conn="clash">Clash Verge 自动选节点</button>
+                    <button data-conn="manual">手动 SOCKS5</button>
+                  </div>
+                  <div class="small muted mt8" id="conn-hint"></div>
+                </div>
+
+                <div class="card" id="panel-clash">
+                  <div class="clash-summary" id="clash-connected-summary">
+                    <div class="row gap8">
+                      <span class="pill" id="clash-summary-pill"><span class="dot"></span>未核对</span>
+                      <span class="small" id="clash-summary-text">Clash Verge 自动选节点</span>
+                    </div>
+                    <button class="btn sm ghost" id="btn-clash-reconfig">重新配置</button>
+                  </div>
+                  <details class="collapsible" id="clash-conn-details">
+                    <summary>Clash 连接设置</summary>
+                    <div class="grid2 mt8">
+                      <label class="f">控制器地址（仅本机回环）
+                        <input type="text" id="f-controller-url" placeholder="http://127.0.0.1:9097" spellcheck="false" />
+                      </label>
+                      <label class="f">控制器密钥 Secret
+                        <input type="password" id="f-secret" placeholder="未保存时填写；已保存则留空" autocomplete="off" />
+                      </label>
+                    </div>
+                    <div class="row mt8">
+                      <button class="btn" id="btn-clash-probe">测试连接 / 读取节点</button>
+                      <button class="btn ghost sm" id="btn-clear-secret">清除已保存密钥</button>
+                      <span class="small muted" id="secret-state"></span>
+                    </div>
+                    <div class="divider"></div>
+                    <div class="grid2">
+                      <label class="f">扩展脚本监听起始端口
+                        <input type="number" id="f-port-base" min="1024" max="65000" />
+                      </label>
+                      <div>
+                        <div class="field-label">扩展脚本</div>
+                        <div class="row gap8">
+                          <button class="btn sm" id="btn-script-full">复制完整脚本</button>
+                          <button class="btn sm" id="btn-script-snippet">复制合并片段</button>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="small muted mt8" id="port-hint"></div>
+                    <div id="clash-config-status" class="mt8"></div>
+                  </details>
+                </div>
+
+                <div class="card" id="panel-manual">
+                  <div class="card-head"><h2>手动 SOCKS5 线路</h2></div>
+                  <div class="small muted mb8">每条线路填写一个独立的本地 SOCKS5 入口（如 127.0.0.1:1081），各线路不能重复。</div>
+                  <div class="table-wrap">
+                    <table class="data-table" id="exits-manual">
+                      <thead><tr><th>启用</th><th>线路</th><th>SOCKS5 地址</th><th>排序</th></tr></thead>
+                      <tbody></tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-head">
+                    <h2>出口线路</h2>
+                    <button class="btn ghost sm" id="btn-toggle-p34">展开 P3 / P4</button>
+                  </div>
+                  <div class="small muted mb8">P1 为主线路，P2–P4 需从 P1 起连续启用，顺序即优先级。</div>
+                  <div class="field-err" id="err-exits"></div>
+                  <div class="table-wrap" id="exits-table-wrap">
+                    <table class="data-table" id="exits-clash">
+                      <thead><tr><th>启用</th><th>线路</th><th>节点</th><th>状态</th><th>排序</th></tr></thead>
+                      <tbody></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 缓存 -->
+              <div class="set-pane" id="set-cache">
+                <div class="card">
+                  <div class="card-head"><h2>缓存容量与模式</h2></div>
+                  <div class="grid2">
+                    <label class="f">缓存容量
+                      <select id="f-capacity">
+                        <option value="256">256 MiB</option>
+                        <option value="512">512 MiB</option>
+                        <option value="1024">1024 MiB</option>
+                        <option value="2048">2048 MiB</option>
+                      </select>
+                    </label>
+                    <label class="f">缓存模式
+                      <select id="f-cache-mode">
+                        <option value="hybrid">混合缓存</option>
+                        <option value="memory">纯内存缓存</option>
+                      </select>
+                    </label>
+                  </div>
+                  <div class="field-err" id="err-cache"></div>
+                  <div class="info-note mt12">
+                    <div><b>混合缓存</b>：使用磁盘临时文件保存大部分预读数据，并保留少量内存热缓存；适合大容量预读。</div>
+                    <div><b>纯内存缓存</b>：全部放在内存中，速度更快但占用内存；重启或程序退出后缓存清空。</div>
+                    <div class="mt8">缓存采用固定容量循环存储：播放位置前进后，较早的数据会被回收，为前方新数据腾出空间。</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 调度 -->
+              <div class="set-pane" id="set-schedule">
+                <div class="card">
+                  <div class="card-head"><h2>带宽调度</h2></div>
+                  <div class="field-label">预设模式</div>
+                  <div class="seg" id="target-seg">
+                    <button data-target="moderate">稳健</button>
+                    <button data-target="balanced">均衡</button>
+                    <button data-target="fast">极速</button>
+                  </div>
+                  <input type="hidden" id="f-target-mode" value="balanced" />
+                  <div class="small muted mt8" id="target-hint"></div>
+                  <div class="divider"></div>
+                  <div class="field-label">多线路分配方式</div>
+                  <div class="seg" id="alloc-seg">
+                    <button data-alloc="supplement">优先级补足</button>
+                    <button data-alloc="balanced">均衡分配</button>
+                  </div>
+                  <input type="hidden" id="f-allocation-mode" value="supplement" />
+                  <div class="small muted mt8">优先级补足会先用满 P1，再依次启用 P2–P4；均衡分配在已启用线路间分摊。</div>
+                  <details class="help mt16">
+                    <summary>动态倍率是如何计算的？</summary>
+                    <div class="small muted mt8">
+                      程序根据可信媒体码率与播放倍速计算实际消费速率，再结合缓存保护时长动态调整目标带宽：缓存不足时快速提高目标，缓存充足时逐步降低，并优先释放 P4、P3。四种缓存保护档位的初始倍率随预设模式按比例缩放；实际分界点会根据缓存高水位与当前码率自动适配。
+                    </div>
+                  </details>
+                </div>
+              </div>
+
+              <!-- 常规 -->
+              <div class="set-pane" id="set-general">
+                <div class="card">
+                  <div class="card-head"><h2>启动与数据</h2></div>
+                  <label class="row check-row">
+                    <input type="checkbox" id="f-autostart" />
+                    <span><b>登录 Windows 后自动启动</b><small>启动后收至系统托盘，在后台继续运行服务</small></span>
+                  </label>
+                  <div class="divider"></div>
+                  <div class="kv">
+                    <div class="item"><span class="k">数据目录</span><span class="v small">保存在当前用户的本地应用数据目录</span></div>
+                    <div class="item"><span class="k">播放记录</span><span class="v small">仅保留最近 20 次有效播放摘要</span></div>
+                    <div class="item"><span class="k">软件版本</span><span class="v small" id="general-app-version">—</span></div>
+                    <div class="item"><span class="k">核心版本</span><span class="v small" id="general-core-version">EmbyBond 0.5.20 · EBCache 0.3.2</span></div>
+                  </div>
+                  <div class="small muted mt8" id="sidecar-hint"></div>
+                  <details class="help mt12">
+                    <summary>查看数据与核心文件位置（排障用）</summary>
+                    <div class="kv mt8" id="paths-kv"></div>
+                  </details>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="apply-bar" id="apply-bar">
+            <div class="apply-info">
+              <span id="draft-state" class="small muted">草稿已自动保存</span>
+              <span id="apply-dirty-hint" class="small muted"></span>
+            </div>
+            <span id="apply-result" class="small"></span>
+            <span class="spacer"></span>
+            <button class="btn" id="btn-save-draft">保存草稿</button>
+            <button class="btn primary" id="btn-apply" disabled>应用并重启</button>
+          </div>
+        </section>
+
+        <!-- ============================ 播放记录 ============================ -->
+        <section id="pane-history" class="tabpane">
+          <div class="card">
+            <div class="card-head">
+              <h2>最近播放记录 <span class="pill" id="history-pill">未加载</span></h2>
+              <div class="row gap8">
+                <span class="small muted" id="history-meta"></span>
+                <button class="btn ghost sm" id="btn-history-refresh">刷新</button>
+                <button class="btn sm" id="btn-history-copy">复制最近一次</button>
+              </div>
+            </div>
+            <div class="small muted mb12">点击任意一条记录可展开完整诊断信息。仅保留最近 20 次有效播放摘要（≤2 MiB），所有时间为本地时间。</div>
+            <div class="table-wrap">
+              <table class="data-table history-table" id="history-table">
+                <thead><tr><th>播放时间</th><th class="num">媒体码率</th><th class="num">首字节耗时</th><th class="num">平均缓存保护</th><th class="num">P3/P4 流量占比</th></tr></thead>
+                <tbody id="history-body"><tr><td colspan="5" class="muted">暂无有效播放记录</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================ 配置引导（3 步） ============================ -->
+        <section id="pane-guide" class="tabpane">
+          <div class="guide-top">
+            <div>
+              <h2>配置引导</h2>
+              <p class="small muted">按三步完成连接与线路设置，配置仅在点击「应用并重启」后生效。</p>
+            </div>
+            <button class="btn ghost sm" id="guide-back">返回</button>
+          </div>
+          <div id="g-applied-banner" class="banner info hidden"></div>
+          <div id="g-mode-note" class="banner warn hidden"></div>
+
+          <ol class="stepper" id="g-stepper">
+            <li><button type="button" data-step="1"><span class="n">1</span><span class="t">连接 Emby</span></button></li>
+            <li><button type="button" data-step="2"><span class="n">2</span><span class="t">连接 Clash 与线路</span></button></li>
+            <li><button type="button" data-step="3"><span class="n">3</span><span class="t">缓存与调度</span></button></li>
+          </ol>
+
+          <!-- 步骤 1：连接 Emby -->
+          <div class="card wcard" id="wstep-1" data-wstep="1">
+            <div class="whead">
+              <span class="wnum">1</span>
+              <div>
+                <h2>连接 Emby 与媒体地址</h2>
+                <p class="hint">填写你平时登录 Emby 的地址；如果实际播放的媒体域名不同，请在下方单独填写。</p>
+              </div>
+            </div>
+            <div class="wbody">
+              <div class="wgrid3">
+                <label class="f">服务
+                  <select id="g-service"><option value="emby">Emby</option></select>
+                </label>
+                <label class="f">服务器地址
+                  <input type="text" id="g-host" placeholder="https://emby.example.com 或 wfc.example.com" spellcheck="false" autocomplete="off" />
+                </label>
+                <label class="f">端口
+                  <input type="number" id="g-port" min="1" max="65535" placeholder="443" />
+                </label>
+              </div>
+              <div class="small muted mt8" id="g1-preview"></div>
+              <div id="g1-err" class="mt8"></div>
+              <div class="divider"></div>
+              <div class="field-label">实际承载播放的媒体地址和服务器一样吗？</div>
+              <div class="seg mt8" id="g-media-seg">
+                <button type="button" data-m="same" class="active">一样（同一域名）</button>
+                <button type="button" data-m="custom">不一样，单独填写</button>
+              </div>
+              <div id="g2-same" class="mt12">
+                <div class="info-note"><span>媒体主机将使用服务器域名：</span><b class="mono" id="g2-same-host">—</b></div>
+              </div>
+              <div id="g2-custom" class="mt12 hidden">
+                <label class="f">实际播放的媒体域名
+                  <input type="text" id="g-media-host" placeholder="例如 6i6i6.com，或粘贴完整链接" spellcheck="false" autocomplete="off" />
+                </label>
+                <div class="small muted mt8">只填域名即可，会自动包含子域名（例如 6i6i6.com 覆盖 strm.6i6i6.com）。</div>
+                <div class="small muted mt8" id="g2-extra"></div>
+              </div>
+              <div class="info-note mt12" id="g2-flow"></div>
+              <div id="g2-err" class="mt8"></div>
+            </div>
+            <div class="wfoot">
+              <span class="small muted">修改会自动保存为草稿</span>
+              <span class="spacer"></span>
+              <button class="btn primary" id="g1-next">下一步：连接 Clash 与线路</button>
+            </div>
+          </div>
+
+          <!-- 步骤 2：连接 Clash 与线路 -->
+          <div class="card wcard hidden" id="wstep-2" data-wstep="2">
+            <div class="whead">
+              <span class="wnum">2</span>
+              <div>
+                <h2>连接 Clash 并选择线路</h2>
+                <p class="hint">先连接 Clash Verge Rev 外部控制器；扩展配置已生效时会自动跳过安装说明。</p>
+              </div>
+            </div>
+            <div class="wbody">
+              <div class="grid2">
+                <label class="f">外部控制地址（地址 + 端口）
+                  <input type="text" id="g-controller" placeholder="127.0.0.1:9097" spellcheck="false" autocomplete="off" />
+                </label>
+                <label class="f">密钥 / Secret
+                  <input type="password" id="g-secret" placeholder="粘贴 Clash 里复制的密钥；已保存可留空" autocomplete="off" />
+                </label>
+              </div>
+              <div class="small muted mt8" id="g-secret-state"></div>
+              <div class="row mt12">
+                <button class="btn primary" id="g-connect-btn">验证控制器连接</button>
+                <span class="small muted" id="g-connect-note">通常为 127.0.0.1:9097，密钥在 Clash 设置 → 外部控制中复制</span>
+              </div>
+              <div id="g3-err" class="mt8"></div>
+              <div id="g5-result" class="mt12"></div>
+
+              <div id="g-ext-block" class="hidden">
+                <div class="divider"></div>
+                <div class="field-label">扩展配置还没有在 Clash 中生效</div>
+                <ol class="wsteps">
+                  <li>在 Clash Verge Rev「订阅」页，对正在使用的配置右键 →「编辑扩展脚本」。</li>
+                  <li>点击下方按钮复制完整扩展配置，粘贴到编辑框并保存。</li>
+                  <li>回到「订阅」页点一下该配置使其应用，然后点击「我已保存扩展并重新验证」。</li>
+                </ol>
+                <div class="row gap8">
+                  <button class="btn primary" id="g4-copy">复制完整扩展配置</button>
+                  <button class="btn ghost sm" id="g4-view">查看内容</button>
+                  <span class="small muted" id="g4-copy-note">本地入口 127.0.0.1:<span id="g4-ports">17891–17894</span></span>
+                </div>
+                <div id="g4-err" class="mt8"></div>
+                <div class="row mt12">
+                  <button class="btn" id="g4-next">我已保存扩展并重新验证</button>
+                </div>
+              </div>
+
+              <div id="g-lines-block" class="hidden">
+                <div class="divider"></div>
+                <div class="field-label">选择出口线路</div>
+                <div class="small muted mb8">P1 必须选择节点；需要多线路叠加时再勾选 P2–P4，每条启用线路需选择不同节点。</div>
+                <div id="g6-nodes"></div>
+                <div id="g6-err" class="mt8"></div>
+              </div>
+            </div>
+            <div class="wfoot">
+              <button class="btn ghost" id="g-step2-back">上一步</button>
+              <span class="spacer"></span>
+              <button class="btn primary" id="g-step2-next" disabled>下一步：缓存与调度</button>
+            </div>
+          </div>
+
+          <!-- 步骤 3：缓存与调度 -->
+          <div class="card wcard hidden" id="wstep-3" data-wstep="3">
+            <div class="whead">
+              <span class="wnum">3</span>
+              <div>
+                <h2>选择缓存与调度模式</h2>
+                <p class="hint">检查配置无误后即可应用；应用会重启核心，正在播放时可能中断。</p>
+              </div>
+            </div>
+            <div class="wbody">
+              <div class="grid2">
+                <label class="f">缓存容量
+                  <select id="g-capacity">
+                    <option value="256">256 MiB</option>
+                    <option value="512">512 MiB</option>
+                    <option value="1024">1024 MiB</option>
+                    <option value="2048">2048 MiB</option>
+                  </select>
+                </label>
+                <label class="f">缓存模式
+                  <select id="g-cache-mode">
+                    <option value="hybrid">混合缓存（磁盘 + 内存）</option>
+                    <option value="memory">纯内存缓存</option>
+                  </select>
+                </label>
+              </div>
+              <div class="field-label mt12">调度预设</div>
+              <div class="seg" id="g-target-seg">
+                <button type="button" data-gtarget="moderate">稳健</button>
+                <button type="button" data-gtarget="balanced">均衡</button>
+                <button type="button" data-gtarget="fast">极速</button>
+              </div>
+              <div class="field-label mt12">多线路分配</div>
+              <div class="seg" id="g-alloc-seg">
+                <button type="button" data-galloc="supplement">优先级补足</button>
+                <button type="button" data-galloc="balanced">均衡分配</button>
+              </div>
+              <div id="g-summary" class="mt16"></div>
+            </div>
+            <div class="wfoot">
+              <button class="btn ghost" id="g-step3-back">上一步</button>
+              <span class="spacer"></span>
+              <button class="btn primary" id="g-apply">应用并重启</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================ 诊断 ============================ -->
+        <section id="pane-diagnostics" class="tabpane">
+          <div class="diag-nav" id="diag-nav">
+            <a href="#diag-core">核心与进程</a>
+            <a href="#diag-clash">Clash 核对</a>
+            <a href="#diag-sched">调度与会话</a>
+            <a href="#diag-cache">缓存统计</a>
+            <a href="#diag-logs">事件与日志</a>
+          </div>
+
+          <div class="card" id="diag-core">
+            <div class="card-head"><h2>1. 核心服务与进程</h2></div>
+            <div class="kv" id="core-kv"></div>
+            <div id="core-message" class="mt8"></div>
+            <details class="help mt8">
+              <summary>原始进程与路径信息</summary>
+              <div class="kv mt8" id="diag-paths"></div>
+            </details>
+            <h3>构建信息</h3>
+            <div class="kv" id="build-info"></div>
+          </div>
+
+          <div class="card" id="diag-clash">
+            <div class="card-head"><h2>2. Clash 控制器与线路核对</h2></div>
+            <div id="clash-view"></div>
+          </div>
+
+          <div class="card" id="diag-sched">
+            <div class="card-head">
+              <h2>3. 调度器及媒体会话</h2>
+              <span class="pill" id="agg-pill">无数据</span>
+            </div>
+            <div class="grid3" id="agg-metrics"></div>
+            <div class="table-wrap mt12">
+              <table class="data-table" id="agg-exits-table">
+                <thead><tr><th>线路</th><th>节点 / 出口ID</th><th>调度状态</th><th class="num">当前有效速率</th><th class="num">历史容量 EWMA</th><th class="num">本会话有效均速</th><th class="num">本会话有效交付</th><th class="num">本会话上游字节</th><th class="num">分块 成功/失败</th><th>最近错误</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div class="small muted mt8" id="agg-note"></div>
+          </div>
+
+          <div class="card" id="diag-cache">
+            <div class="card-head"><h2>4. 缓存详细统计</h2></div>
+            <div class="grid3" id="cache-metrics"></div>
+            <div class="kv mt12" id="cache-kv"></div>
+            <h3>分段吞吐（三段链路独立展示，绝不相加）</h3>
+            <div class="grid3" id="throughput-metrics"></div>
+            <h3>媒体诊断计数</h3>
+            <div class="kv" id="bond-media-diag"></div>
+          </div>
+
+          <div class="card" id="diag-logs">
+            <div class="card-head">
+              <h2>5. 核心事件与运行日志</h2>
+              <div class="row gap8">
+                <select id="log-core-filter" class="compact-select">
+                  <option value="all">全部核心</option>
+                  <option value="embybond">EmbyBond</option>
+                  <option value="ebcache">EBCache</option>
+                </select>
+                <select id="log-level-filter" class="compact-select">
+                  <option value="all">全部级别</option>
+                  <option value="error">错误</option>
+                  <option value="warn">警告</option>
+                  <option value="info">信息</option>
+                </select>
+                <button class="btn ghost sm" id="btn-logs-copy">复制日志</button>
+              </div>
+            </div>
+            <div id="media-host-warn" class="hidden"></div>
+            <div class="log-list" id="log-list">暂无事件</div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- 脚本 / 通用文本弹窗 -->
+  <div class="modal-mask" id="modal-script">
+    <div class="modal">
+      <h3 id="script-modal-title">扩展脚本</h3>
+      <p id="script-modal-desc"></p>
+      <textarea id="script-text" readonly spellcheck="false"></textarea>
+      <div class="foot">
+        <button class="btn" id="btn-script-copy">复制到剪贴板</button>
+        <button class="btn primary" id="btn-modal-close">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 确认弹窗 -->
+  <div class="modal-mask" id="modal-confirm">
+    <div class="modal" style="width:min(520px,94vw);">
+      <h3 id="confirm-title">确认</h3>
+      <p id="confirm-text"></p>
+      <div class="foot">
+        <button class="btn" id="btn-confirm-cancel">取消</button>
+        <button class="btn primary" id="btn-confirm-ok">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>

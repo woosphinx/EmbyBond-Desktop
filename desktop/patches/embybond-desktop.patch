@@ -1,0 +1,142 @@
+--- /dev/null
++++ b/cmd/embybond-desktop/main.go
+@@ -0,0 +1,139 @@
++// embybond-desktop is the minimal Windows desktop sidecar entry for the
++// EmbyBond aggregation core. It reuses the standard config loader, proxy
++// server, traffic-stat flushing and shutdown path, but deliberately does NOT
++// pull in the OpenWrt admin/LuCI/procd web management stack (internal/admin).
++//
++// In addition to console interrupts it accepts a parent-controlled stop
++// command on stdin ("stop" line) or stdin EOF, so a GUI supervisor without a
++// console can shut the core down gracefully on Windows (where Unix SIGTERM
++// cannot be delivered to a console-less process).
++package main
++
++import (
++	"bufio"
++	"flag"
++	"fmt"
++	"log"
++	"net/http"
++	"os"
++	"os/signal"
++	"runtime/debug"
++	"strings"
++	"syscall"
++	"time"
++
++	"embybond/internal/config"
++	"embybond/internal/proxy"
++	"embybond/internal/version"
++)
++
++func main() {
++	var (
++		configPath  = flag.String("config", "", "path to config JSON")
++		listen      = flag.String("listen", "", "override listen address")
++		checkOnly   = flag.Bool("check", false, "validate config and exit")
++		showVersion = flag.Bool("version", false, "print version")
++	)
++	flag.Parse()
++	if *showVersion {
++		fmt.Println("embybond-desktop", version.String())
++		return
++	}
++	cfgPath := *configPath
++	if cfgPath == "" {
++		cfgPath = os.Getenv("EMBYBOND_CONFIG")
++	}
++	if cfgPath == "" {
++		log.Fatalf("embybond-desktop: --config or EMBYBOND_CONFIG is required")
++	}
++	cfg, err := config.Load(cfgPath)
++	if err != nil {
++		log.Fatalf("embybond-desktop: %v", err)
++	}
++	if *listen != "" {
++		cfg.Listen = *listen
++	}
++	if err := cfg.Finalize(); err != nil {
++		log.Fatalf("embybond-desktop: %v", err)
++	}
++	if *checkOnly {
++		fmt.Printf("config ok: listen=%s origin=%s mode=%s exits=%d aggregate=%v chunk=%dKiB window=%dMiB\n",
++			cfg.Listen, cfg.OriginURL.Host, cfg.Mode, len(cfg.Exits), cfg.Aggregate, cfg.ChunkSizeKB, cfg.WindowMB)
++		return
++	}
++
++	// Soft memory ceiling keeps the desktop machine safe when buffers churn.
++	if cfg.GlobalBufferMB > 0 {
++		softLimit := cfg.GlobalBufferBytes()*3 + 16*1024*1024
++		debug.SetMemoryLimit(softLimit)
++	}
++
++	srv, err := proxy.NewServer(cfg)
++	if err != nil {
++		log.Fatalf("embybond-desktop: %v", err)
++	}
++	defer srv.Close()
++
++	httpSrv := &http.Server{
++		Addr:              cfg.Listen,
++		Handler:           srv.Handler(),
++		ReadHeaderTimeout: 15 * time.Second,
++		IdleTimeout:       120 * time.Second,
++	}
++	// A deliberate http.ErrAbortHandler panic aborts a broken mid-stream
++	// response cleanly; suppress the noisy default stack dump for it.
++	httpSrv.ErrorLog = log.New(filterAbortWriter{os.Stderr}, "", log.LstdFlags)
++
++	go func() {
++		log.Printf("embybond-desktop %s listening on %s (origin=%s exits=%d aggregate=%v chunk=%dKiB window=%dMiB global_buffer=%dMiB)",
++			version.String(), cfg.Listen, cfg.OriginURL.Host, len(cfg.Exits), cfg.Aggregate, cfg.ChunkSizeKB, cfg.WindowMB, cfg.GlobalBufferMB)
++		if err := httpSrv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
++			log.Fatalf("embybond-desktop: listen: %v", err)
++		}
++	}()
++
++	sig := make(chan os.Signal, 1)
++	signal.Notify(sig, os.Interrupt, syscall.SIGTERM)
++	stdinStop := make(chan struct{}, 1)
++	go watchStdin(stdinStop)
++
++	select {
++	case <-sig:
++	case <-stdinStop:
++	}
++	log.Printf("embybond-desktop: shutting down")
++	_ = httpSrv.Close()
++}
++
++// watchStdin triggers a graceful stop when the supervising parent writes a
++// "stop"/"quit" line or closes the stdin pipe (parent exit / crash).
++func watchStdin(out chan<- struct{}) {
++	sc := bufio.NewScanner(os.Stdin)
++	sc.Buffer(make([]byte, 1024), 64*1024)
++	for sc.Scan() {
++		switch strings.ToLower(strings.TrimSpace(sc.Text())) {
++		case "stop", "quit", "exit":
++			select {
++			case out <- struct{}{}:
++			default:
++			}
++			return
++		}
++	}
++	// EOF: the parent closed our stdin (normal exit or crash). Shut down
++	// gracefully so cache files and stats are flushed.
++	select {
++	case out <- struct{}{}:
++	default:
++	}
++}
++
++// filterAbortWriter drops log lines caused by intentional ErrAbortHandler panics.
++type filterAbortWriter struct{ w *os.File }
++
++func (f filterAbortWriter) Write(p []byte) (int, error) {
++	if strings.Contains(string(p), "http: panic serving") && strings.Contains(string(p), "ErrAbortHandler") {
++		return len(p), nil
++	}
++	return f.w.Write(p)
++}

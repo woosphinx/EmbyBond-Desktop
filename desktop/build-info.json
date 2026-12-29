@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "buildType": "official",
+  "builtAt": "2026-12-29T07:42:13Z",
+  "desktop": {
+    "version": "1.3.2",
+    "productName": "EmbyBond Desktop"
+  },
+  "protocol": {
+    "name": "cache-feedback",
+    "version": "1",
+    "supportedRange": ">=1.0 <2.0",
+    "authorityRepo": "https://github.com/woosphinx/EmbyBond.git",
+    "authorityPath": "docs/cache-feedback-v1.md",
+    "status": "pending-upstream",
+    "formalDocPresent": false,
+    "note": "权威协议文档尚未在 EmbyBond 仓库合入。当前 Desktop 保持既有本机反馈方式（EBCache /__ebcache/feedback、X-EmbyBond-Media-Id 与 /__embybond/control），本范围仅表示桌面端目标兼容范围，不代表正式协议已合入或已获得核心版本声明。"
+  },
+  "cores": {
+    "embybond": {
+      "version": "0.5.20",
+      "lockedVersion": "0.5.20",
+      "repo": "https://github.com/woosphinx/EmbyBond.git",
+      "commit": "48d7e4d135b284089309e4dae8b3a5613596d4bb",
+      "lockedCommit": "48d7e4d135b284089309e4dae8b3a5613596d4bb",
+      "source": "locked",
+      "dirty": false,
+      "lockMatch": true,
+      "protocolRange": ">=1.0 <2.0",
+      "patches": [
+        {
+          "core": "embybond",
+          "path": "patches/embybond-desktop.patch",
+          "sha256": "c61c9e7fd4e5a6fe428d328c54152f271d3c27586f22a854816ac357c4130b52",
+          "required": true,
+          "applied": true,
+          "filesTouched": 1,
+          "category": "desktop-integration"
+        }
+      ],
+      "binary": {
+        "file": "src-tauri/binaries/embybond-x86_64-pc-windows-gnu.exe",
+        "bytes": 8557056,
+        "sha256": "6368a8bd5975180f407d16be595ffd8e0f927f8cf6ef2e14dbf6e9e4dc1d0fb0",
+        "ldflagsCommitInjected": true
+      }
+    },
+    "ebcache": {
+      "version": "0.3.2",
+      "lockedVersion": "0.3.2",
+      "repo": "https://github.com/woosphinx/EBCache.git",
+      "commit": "c98230b4bd00ff6a4aeb12eaa219e8e16a3951dd",
+      "lockedCommit": "c98230b4bd00ff6a4aeb12eaa219e8e16a3951dd",
+      "source": "locked",
+      "dirty": false,
+      "lockMatch": true,
+      "protocolRange": ">=1.0 <2.0",
+      "patches": [
+        {
+          "core": "ebcache",
+          "path": "patches/ebcache-desktop.patch",
+          "sha256": "ba9be10f75904ff05f7515f33eae5c407cfbdefd3c95a29b4a8bc2b2d48ba166",
+          "required": true,
+          "applied": true,
+          "filesTouched": 6,
+          "category": "mixed:pending-upstream"
+        }
+      ],
+      "binary": {
+        "file": "src-tauri/binaries/ebcache-x86_64-pc-windows-gnu.exe",
+        "bytes": 7984128,
+        "sha256": "6bf775034a5e2bdf69c157fa8c9639ad2d271b9116d20e9fe0a1f206bb4774d5",
+        "ldflagsCommitInjected": false
+      }
+    }
+  },
+  "patches": [
+    {
+      "core": "embybond",
+      "path": "patches/embybond-desktop.patch",
+      "sha256": "c61c9e7fd4e5a6fe428d328c54152f271d3c27586f22a854816ac357c4130b52",
+      "required": true,
+      "applied": true,
+      "filesTouched": 1,
+      "category": "desktop-integration"
+    },
+    {
+      "core": "ebcache",
+      "path": "patches/ebcache-desktop.patch",
+      "sha256": "ba9be10f75904ff05f7515f33eae5c407cfbdefd3c95a29b4a8bc2b2d48ba166",
+      "required": true,
+      "applied": true,
+      "filesTouched": 6,
+      "category": "mixed:pending-upstream"
+    }
+  ],
+  "toolchain": {
+    "go": "go version go1.27.5 windows/amd64",
+    "goos": "windows",
+    "goarch": "amd64",
+    "cgoEnabled": "0",
+    "goBuildFlags": "CGO_ENABLED=0 GOOS=windows GOARCH=amd64 -trimpath -ldflags \"-s -w\"; EmbyBond 注入 -X embybond/internal/version.Commit=<commit>",
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+    "git": "git version 2.56.1.windows.2",
+    "node": "v22.23.2",
+    "tauriCli": "2.13.1",
+    "hostTriple": "x86_64-pc-windows-gnu",
+    "powershell": "7.6.4"
+  },
+  "timings": {
+    "coreBuildSeconds": 5.91
+  }
+}
