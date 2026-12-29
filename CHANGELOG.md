@@ -24,7 +24,7 @@
 ### 4. 补丁分类与文档
 - 新增 `docs/UPSTREAM_PATCH_BACKLOG.md`：逐项分类 EmbyBond 1 个文件补丁（EB-1～EB-5）与 EBCache 6 个文件补丁（EC-1～EC-10）为通用核心功能 / 通用 Bug 修复 / Windows 平台适配 / Desktop 专属集成，列出待上游合入顺序与协议状态；本轮不直接修改上游核心仓库、不删除任何补丁。
 - 新增 `docs/BUILDING.md`（新电脑构建说明、离线/开发构建、故障处理、安全边界、验证记录与未验证项）与 `docs/CORE_UPDATE_SOP.md`（后续更新核心版本标准操作流程）；更新 README 构建章节、诊断说明与核心许可基线 commit。
-- 本地整理 Desktop Git 仓库：新增 `.gitignore` 排除构建产物、缓存、依赖目录与敏感运行文件，完成本地初始提交；当前尚无 Desktop 独立 GitHub 远程仓库，待建立后推送并在干净机器复验。
+- 本地整理 Desktop Git 仓库：新增 `.gitignore` 排除构建产物、缓存、依赖目录与敏感运行文件，完成本地初始提交；已创建公开 GitHub 仓库 <https://github.com/woosphinx/EmbyBond-Desktop> 并推送 `main` 分支（本地提交 `b7f80ef`），后续可在干净机器克隆复验。
 
 ### 5. 验证
 - 通过（累计约 2 分钟，不含首次 Rust 编译 79.03 s）：`prepare-cores.ps1`/`build-cores.ps1` 按完整 SHA 拉取并校验两核心；`build-cores.ps1 -Offline` 复用缓存成功编译（5.92 s）；错误 commit（离线/在线）、错误 coreVersion、协议 `protocolRange` 不一致均明确非零报错；`cargo build --release` 成功；`build-info.json` 与锁文件、缓存工作树源码版本、二进制实际 SHA-256 一致；Rust `include_str!` 嵌入编译通过；`node --check desktop/src/app.js` 通过；开发模式参数预检输出 `development`。

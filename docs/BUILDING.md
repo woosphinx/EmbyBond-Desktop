@@ -19,11 +19,13 @@
 
 ## 2. 获取源码与首次构建
 
-Desktop 目前尚无独立 GitHub 远程仓库（已做本地 Git 提交）；建立远程后使用 `git clone` 获取。本地构建步骤：
+Desktop 独立仓库：<https://github.com/woosphinx/EmbyBond-Desktop>（`main` 分支）。本地构建步骤：
 
 ```powershell
-# 在 Desktop 项目根目录执行
 cd "C:\path\to\EmbyBond Desktop"
+
+git clone https://github.com/woosphinx/EmbyBond-Desktop.git "EmbyBond Desktop"
+cd "EmbyBond Desktop"
 
 # 1) 必选：准备核心源码、校验 cores.lock、应用并校验补丁、编译两个侧车、生成 build-info.json
 pwsh -File .\desktop\scripts\build-cores.ps1
@@ -113,6 +115,6 @@ pwsh -File .\desktop\scripts\build-cores.ps1 -EmbyBondSrc "D:\src\EmbyBond" -EBC
 
 ## 8. 仍待建立/处理的事项
 
-- **Desktop 独立 GitHub 仓库**：当前只完成本地 Git 整理与提交，尚未创建远程仓库；创建后需添加 `origin` 并推送，再在干净机器上按本文验证一次克隆构建（并补记真实干净环境首次耗时）。
+- **Desktop 独立 GitHub 仓库**：已创建公开仓库 <https://github.com/woosphinx/EmbyBond-Desktop> 并推送 `main` 分支；仍需在干净的新 Windows 机器上按本文实际克隆验证一次，并补记真实干净环境首次耗时。
 - **协同协议上游合入**：`docs/cache-feedback-v1.md` 尚未合入 `woosphinx/EmbyBond`；合入前 `protocol.status` 保持 `pending-upstream`（详见 `docs\UPSTREAM_PATCH_BACKLOG.md`）。
 - **核心补丁回归上游**：按 `docs\UPSTREAM_PATCH_BACKLOG.md` 的清单推进通用功能/修复合入，确认上游等价实现后再删除对应 Desktop 补丁（本轮不直接修改上游）。

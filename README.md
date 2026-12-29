@@ -5,6 +5,8 @@ EmbyBond Desktop 是 EmbyBond 聚合核心与 EBCache 预读缓存的 Windows �
 > 适用人群：在 Windows 电脑上通过 Clash Verge Rev（或手动本地 SOCKS5）观看 Emby，并希望用多条线路叠加带宽、同时利用本地预读缓存减少卡顿的用户。
 >
 > 当前版本：**v1.3.2**（详见 [CHANGELOG.md](CHANGELOG.md)）。核心：EmbyBond 0.5.20 / EBCache 0.3.2（锁定提交与补丁校验见 `desktop\cores.lock`；可复现构建见 [docs/BUILDING.md](docs/BUILDING.md)）。
+>
+> 源码仓库：<https://github.com/woosphinx/EmbyBond-Desktop>（`main`）。
 
 ---
 
