@@ -6,7 +6,7 @@
 
 EmbyBond Desktop brings multi-path streaming and independent read-ahead caching together on Windows. It manages the EmbyBond and EmbyCache cores behind a simple desktop interface, so you can keep your preferred Emby player and make better use of the network connections you already have.
 
-Works with Clash Verge Rev (Mihomo) or separately configured local SOCKS5 endpoints. It is not a VPN client or a media player.
+Designed especially for Windows users who rely on Clash Verge Rev (Mihomo) to access their Emby server. Instead of relying on a single proxy node, select up to four existing nodes and combine their bandwidth on demand, with optional local buffering. Separately configured local SOCKS5 endpoints are also supported. It is not a VPN client or a media player.
 
 ## Features
 
