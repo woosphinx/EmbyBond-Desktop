@@ -6,7 +6,7 @@
 
 EmbyBond Desktop 将多线路聚合与独立主动预缓存带到 Windows。它通过简洁的桌面界面统一管理 EmbyBond 和 EmbyCache 核心，让你继续使用喜欢的 Emby 播放器，同时更充分地利用现有网络线路。
 
-支持 Clash Verge Rev（Mihomo）或独立配置的本机 SOCKS5 入口，本身不是 VPN 客户端，也不是媒体播放器。
+尤其适合依赖 Clash Verge Rev（Mihomo）访问 Emby 服务器的 Windows 用户。无需再局限于单个代理节点，即可选择最多四个已有节点，按需叠加带宽，并可配合本机预缓存。也支持独立配置的本机 SOCKS5 入口。本身不是 VPN 客户端，也不是媒体播放器。
 
 ## 核心功能
 
